@@ -65,8 +65,10 @@ preprocessor branches. Unresolved references are left for Slang so diagnostics r
 file, line and column.
 
 MEMFS covers `import`, `__include` and `#include`. Slang resolves absolute paths, then paths relative
-to the importer, then search paths; dotted module names map `.` to `/` and `_` to `-`. Search paths
-and `ISlangFileSystem` are not exposed through wasm, so there is no real `-I` implementation.
+to the importer, then search paths; dotted module names map `.` to `/` and `_` to `-`. Since
+Slang 2026.24 the wasm `createSession` also accepts a `SessionDesc` with `searchPaths`, which resolves
+imports from MEMFS. The loader does not use it: the scanner would need the same paths to stage files.
+`ISlangFileSystem` is still not exposed.
 
 Dependency paths are passed to `this.addWatchFile`. Unplugin normalizes this for supported targets,
 but Bun currently treats it as a no-op. Vite uses the resulting module graph edge for HMR without a
@@ -134,7 +136,7 @@ shader is gone.
 | ------------------------ | --------------------------------------------------------------------------------------------- |
 | Multiple output targets  | Additional configuration without a demonstrated use case; Slang's GLSL support is limited.    |
 | Persistent disk cache    | In-process memoization is sufficient until build performance proves otherwise.                |
-| Include paths            | Not exposed by the wasm API; emulation would alter resolution semantics.                      |
+| Include paths            | Exposed by wasm since 2026.24, but not wired up; the staging scanner would need them too.     |
 | Runtime specialization   | Would require shipping the compiler to the browser.                                           |
 | Language server features | Separate product scope.                                                                       |
 | Turbopack                | Unplugin has no Turbopack target, and Turbopack supports only part of webpack's loader model. |
